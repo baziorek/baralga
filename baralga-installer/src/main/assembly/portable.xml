@@ -1,4 +1,5 @@
 <assembly>
+	<id>portable</id>
 	<includeBaseDirectory>true</includeBaseDirectory>
 	<baseDirectory>Baralga-${project.version}</baseDirectory>
 	<formats>

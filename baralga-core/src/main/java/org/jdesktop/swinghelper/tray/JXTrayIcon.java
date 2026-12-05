@@ -24,7 +24,12 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.Graphics2D;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.MouseInfo;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.SystemTray;
 import java.awt.TrayIcon;
 import java.awt.event.MouseAdapter;
@@ -85,7 +90,23 @@ public class JXTrayIcon extends TrayIcon {
     private void showJPopupMenu(final MouseEvent e) {
         if (e.isPopupTrigger() && menu != null) {
             Dimension size = menu.getPreferredSize();
-            dialog.setLocation(e.getX(), e.getY() - size.height);
+            // The mouse event coordinates are not reliable on all platforms
+            // (e.g. Wayland/Linux), so use the actual pointer location instead.
+            Point pointerLocation = MouseInfo.getPointerInfo().getLocation();
+            int x = pointerLocation.x;
+            int y = pointerLocation.y - size.height;
+
+            // Make sure the popup stays on the screen the pointer is on.
+            for (GraphicsDevice device : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+                Rectangle bounds = device.getDefaultConfiguration().getBounds();
+                if (bounds.contains(pointerLocation)) {
+                    x = Math.min(Math.max(x, bounds.x), bounds.x + bounds.width - size.width);
+                    y = Math.min(Math.max(y, bounds.y), bounds.y + bounds.height - size.height);
+                    break;
+                }
+            }
+
+            dialog.setLocation(x, y);
             dialog.setVisible(true);
             menu.show(dialog.getContentPane(), 0, 0);
             // popup works only for focused windows

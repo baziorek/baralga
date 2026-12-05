@@ -279,6 +279,35 @@ public final class UserSettings {
 
 
 	//------------------------------------------------
+	// Last heartbeat
+	//------------------------------------------------
+
+	/** Timestamp (in millis) of the last heartbeat of the running application. */
+	private static final String LAST_HEARTBEAT = "heartbeat.last"; //$NON-NLS-1$
+
+	/**
+	 * Gets the timestamp of the last heartbeat or <code>0</code> if no
+	 * heartbeat has been recorded yet.
+	 * @return the timestamp of the last heartbeat in millis
+	 */
+	public long getLastHeartbeat() {
+		final Long heartbeat = doGetLong(LAST_HEARTBEAT, null);
+		return heartbeat == null ? 0L : heartbeat;
+	}
+
+	/**
+	 * Stores the timestamp of the current heartbeat.
+	 * @param heartbeat the timestamp in millis
+	 */
+	public void setLastHeartbeat(final long heartbeat) {
+		userConfig.setProperty(LAST_HEARTBEAT, String.valueOf(heartbeat));
+
+		// Auto save change
+		save();
+	}
+
+
+	//------------------------------------------------
 	// Filter Settings
 	//------------------------------------------------
 

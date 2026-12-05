@@ -102,6 +102,13 @@ public class PresentationModel {
 	private Long lastActivity = System.currentTimeMillis();
 
 	/**
+	 * The maximum tolerated gap between two heartbeats (in millis) before the
+	 * elapsed time is treated as application downtime and excluded from the
+	 * running activity. Must be greater than the heartbeat interval.
+	 */
+	private static final long HEARTBEAT_GAP_THRESHOLD_MILLIS = 10L * 60 * 1000;
+
+	/**
 	 * Creates a new model.
 	 */
 	public PresentationModel() {
@@ -147,6 +154,11 @@ public class PresentationModel {
 		applyFilter();
 
 		this.description = UserSettings.instance().getLastDescription();
+
+		// If the application was not running for a while (e.g. because the
+		// system was shut down), the time gap must not be counted as active
+		// time. Shift the start time by the detected gap.
+		checkForTimeGap();
 
 		// If there is a active project that has been started on another day,
 		// we end it here.
@@ -779,6 +791,34 @@ public class PresentationModel {
 			notify(event);
 		} else {
 			this.lastActivity = now;
+		}
+	}
+
+	/**
+	 * Checks whether there was a significant time gap since the last heartbeat
+	 * (e.g. because the application or the whole system was not running) and,
+	 * if so, shifts the start time of the running activity forward by the gap
+	 * so that the downtime is not tracked as active time.
+	 *
+	 * This method also records the current time as the new heartbeat and is
+	 * meant to be called periodically (e.g. by the save timer) and once during
+	 * {@link #initialize()}.
+	 */
+	public void checkForTimeGap() {
+		final long now = System.currentTimeMillis();
+		final long lastHeartbeat = UserSettings.instance().getLastHeartbeat();
+
+		// Always record the current heartbeat.
+		UserSettings.instance().setLastHeartbeat(now);
+
+		if (!isActive() || start == null || lastHeartbeat <= 0L) {
+			return;
+		}
+
+		final long gap = now - lastHeartbeat;
+		if (gap > HEARTBEAT_GAP_THRESHOLD_MILLIS) {
+			log.info("Detected time gap of {} ms (last heartbeat at {}). Shifting activity start by the gap.", gap, lastHeartbeat);
+			setStart(start.plus(new org.joda.time.Duration(gap)));
 		}
 	}
 

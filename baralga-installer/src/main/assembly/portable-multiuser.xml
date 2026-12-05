@@ -1,4 +1,5 @@
 <assembly>
+	<id>portable-multiuser</id>
 	<includeBaseDirectory>true</includeBaseDirectory>
 	<baseDirectory>Baralga-Multiuser-${project.version}</baseDirectory>
 	<formats>

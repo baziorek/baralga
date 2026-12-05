@@ -23,15 +23,18 @@
        </resources>
 		<plugins>
 			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
+				<version>3.7.1</version>
 				<executions>
 					<execution>
 						<id>installer-singluser</id>
 						<phase>package</phase>
 						<goals>
-							<goal>attached</goal>
+							<goal>single</goal>
 						</goals>
 						<configuration>
+							<attach>true</attach>
 							<descriptors>
 								<descriptor>src/main/assembly/portable.xml</descriptor>
 								<descriptor>src/main/assembly/installer.xml</descriptor>
@@ -42,9 +45,10 @@
 						<id>installer-multiuser</id>
 						<phase>package</phase>
 						<goals>
-							<goal>attached</goal>
+							<goal>single</goal>
 						</goals>
 						<configuration>
+							<attach>true</attach>
 							<finalName>Baralga-Portable-Multiuser-${project.version}</finalName>
 							<descriptors>
 								<descriptor>src/main/assembly/portable-multiuser.xml</descriptor>
@@ -76,29 +80,43 @@
 					</execution>
 				</executions>
 			</plugin>
-			<plugin>
-				<groupId>org.codehaus.izpack</groupId>
-				<artifactId>izpack-maven-plugin</artifactId>
-                <version>5.1.3</version>
-				<executions>
-					<execution>
-						<id>installer</id>
-						<phase>package</phase>
-						<goals>
-							<goal>izpack</goal>
-						</goals>
-						<configuration>
-							<classifier>Installer</classifier>
-                            <installFile>${project.build.directory}/classes/install.xml</installFile>
-							<baseDir>${project.build.directory}/Baralga-Portable-${project.version}</baseDir>
-                            <finalName>Baralga-${project.version}</finalName>
-                            <jarName>${project.build.directory}/Baralga-Installer-${project.version}</jarName>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<!--
+			Builds the Windows installer via IzPack. Disabled by default because
+			the IzPack toolchain is unmaintained and fails on recent JDKs.
+			Enable with: mvn package -Pinstaller
+		-->
+		<profile>
+			<id>installer</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.izpack</groupId>
+						<artifactId>izpack-maven-plugin</artifactId>
+						<version>5.2.7</version>
+						<executions>
+							<execution>
+								<id>installer</id>
+								<phase>package</phase>
+								<goals>
+									<goal>izpack</goal>
+								</goals>
+								<configuration>
+									<classifier>Installer</classifier>
+									<installFile>${project.build.directory}/classes/install.xml</installFile>
+									<baseDir>${project.build.directory}/Baralga-Portable-${project.version}-installer</baseDir>
+									<finalName>Baralga-${project.version}</finalName>
+									<jarName>${project.build.directory}/Baralga-Installer-${project.version}</jarName>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 	<dependencies>
 		<dependency>
 			<groupId>${project.groupId}</groupId>

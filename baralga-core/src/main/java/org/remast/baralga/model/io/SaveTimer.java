@@ -29,6 +29,9 @@ public class SaveTimer extends TimerTask {
     @Override
     public void run() {
         try {
+            // Detect and exclude time gaps (e.g. system shutdown or suspend)
+            // from the running activity and record a new heartbeat.
+            this.model.checkForTimeGap();
             this.model.save();
         } catch (Exception exception) {
             log.error(exception.getLocalizedMessage(), exception);
