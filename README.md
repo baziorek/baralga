@@ -1,3 +1,17 @@
+> **Fork:** Ta kopia jest forkiem oryginalnej [Baralgi](https://github.com/Baralga/baralga)
+> z następującymi zmianami:
+>
+> - **Naprawiony tray icon na Linuxie (KDE/Wayland)** — ikona tray używa teraz
+>   StatusNotifierItem (dorkbox SystemTray), więc menu reaguje na kliknięcia.
+> - **Naprawione liczenie czasu po wyłączeniu systemu** — po restarcie aplikacji
+>   czas wyłączenia/uśpienia nie jest doliczany do aktywności.
+> - **Nowoczesacja builda** — Java 17+, zaktualizowane dependencje i pluginy
+>   Maven.
+>
+> Poniżej znajduje się oryginalny README projektu Baralga.
+
+---
+
 [![Github Actions Status for Baralga/baralga](https://github.com/baralga/baralga/workflows/Build/badge.svg)](https://github.com/Baralga/baralga/actions) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=baralga&metric=alert_status)](https://sonarcloud.io/dashboard?id=baralga) [![Known Vulnerabilities](https://snyk.io/test/github/baralga/baralga/badge.svg)](https://snyk.io/test/github/baralga/baralga) 
 
 
