@@ -289,6 +289,15 @@ public final class BaralgaMain {
 		log.debug("Initializing timer ...");
 		timer = new Timer("Baralga save timer.");
 		timer.scheduleAtFixedRate(new SaveTimer(model), 1000L * 60 * SAVE_TIMER_INTERVAL, 1000L * 60 * SAVE_TIMER_INTERVAL);
+
+		// Periodically check whether the user is inactive to pause the
+		// running activity (if user activity tracking is enabled).
+		final InactivityMonitor inactivityMonitor = new InactivityMonitor(model);
+		timer.scheduleAtFixedRate(
+				inactivityMonitor,
+				InactivityMonitor.getPollIntervalMillis(),
+				InactivityMonitor.getPollIntervalMillis()
+		);
 	}
 
 	/**

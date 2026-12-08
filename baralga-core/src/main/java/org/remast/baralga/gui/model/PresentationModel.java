@@ -818,8 +818,24 @@ public class PresentationModel {
 		final long gap = now - lastHeartbeat;
 		if (gap > HEARTBEAT_GAP_THRESHOLD_MILLIS) {
 			log.info("Detected time gap of {} ms (last heartbeat at {}). Shifting activity start by the gap.", gap, lastHeartbeat);
-			setStart(start.plus(new org.joda.time.Duration(gap)));
+			shiftStartForward(gap);
 		}
+	}
+
+	/**
+	 * Shifts the start time of the running activity forward by the given
+	 * number of milliseconds. Used to exclude periods during which the
+	 * activity must not be tracked (e.g. user inactivity or system downtime).
+	 * Does nothing if no activity is running.
+	 *
+	 * @param millis the number of milliseconds to shift the start time by
+	 */
+	public void shiftStartForward(final long millis) {
+		if (!isActive() || start == null || millis <= 0L) {
+			return;
+		}
+
+		setStart(start.plus(new org.joda.time.Duration(millis)));
 	}
 
 	public void resetUserInactivityState() {

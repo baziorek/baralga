@@ -38,6 +38,12 @@ public class SettingsDialog extends EscapeDialog implements ActionListener {
 	/** Component to edit setting to show stopwatch. */
 	private JCheckBox showStopwatch;
 
+	/** Component to edit setting for user activity tracking. */
+	private JCheckBox trackUserActivity;
+
+	/** Component to edit the user inactivity threshold (in minutes). */
+	private JSpinner inactivityThresholdSpinner;
+
     /** Component to edit setting for duration format. */
     private JComboBox<LabeledItem<UserSettings.DurationFormat>> durationFormatSelector;
 
@@ -73,13 +79,13 @@ public class SettingsDialog extends EscapeDialog implements ActionListener {
 		final double border = 5;
 		final double[][] size = {
                 { border, TableLayout.PREFERRED, border, TableLayout.FILL, border }, // Columns
-				{ border, TableLayout.PREFERRED, border, TableLayout.FILL, border, TableLayout.FILL, border, TableLayout.FILL, border, TableLayout.PREFERRED, border } // Rows
+				{ border, TableLayout.PREFERRED, border, TableLayout.FILL, border, TableLayout.FILL, border, TableLayout.FILL, border, TableLayout.FILL, border, TableLayout.FILL, border, TableLayout.PREFERRED, border } // Rows
 		};
 
 		final TableLayout tableLayout = new TableLayout(size);
 		this.setLayout(tableLayout);
 
-		this.setSize(400, 180);
+		this.setSize(400, 260);
 
 		this.setName("SettingsDialog"); //$NON-NLS-1$
 		this.setTitle(textBundle.textFor("SettingsDialog.Title")); //$NON-NLS-1$
@@ -104,11 +110,24 @@ public class SettingsDialog extends EscapeDialog implements ActionListener {
         this.add(new JLabel(textBundle.textFor("SettingsDialog.DurationFormat.Label")), "1, 7, 1, 1"); //$NON-NLS-1$
         this.add(durationFormatSelector, "3, 7, 3, 5"); //$NON-NLS-1$
 
+		trackUserActivity = new JCheckBox(textBundle.textFor("SettingsDialog.Setting.TrackUserActivity.Title")); //$NON-NLS-1$
+		trackUserActivity.setToolTipText(textBundle.textFor("SettingsDialog.Setting.TrackUserActivity.ToolTipText")); //$NON-NLS-1$
+		trackUserActivity.addActionListener(this);
+		trackUserActivity.addActionListener(e -> inactivityThresholdSpinner.setEnabled(trackUserActivity.isSelected()));
+		this.add(trackUserActivity, "1, 9, 3, 9"); //$NON-NLS-1$
+
+		inactivityThresholdSpinner = new JSpinner(new SpinnerNumberModel(
+				(int) (UserSettings.instance().getInactivityThreshold() / 60000L), 1, 600, 1));
+		inactivityThresholdSpinner.setToolTipText(textBundle.textFor("SettingsDialog.Setting.TrackUserActivity.ToolTipText")); //$NON-NLS-1$
+		inactivityThresholdSpinner.addChangeListener(e -> writeToModel());
+		this.add(new JLabel(textBundle.textFor("SettingsDialog.InactivityThreshold.Label")), "1, 11, 1, 11"); //$NON-NLS-1$
+		this.add(inactivityThresholdSpinner, "3, 11, 1, 11"); //$NON-NLS-1$
+
 		final JButton resetButton = new JButton(textBundle.textFor("SettingsDialog.ResetButton.Title")); //$NON-NLS-1$
 		resetButton.setToolTipText(textBundle.textFor("SettingsDialog.ResetButton.ToolTipText")); //$NON-NLS-1$
 		resetButton.addActionListener(e -> resetSettings());
 
-		this.add(resetButton, "1, 9, 3, 5"); //$NON-NLS-1$
+		this.add(resetButton, "1, 13, 3, 13"); //$NON-NLS-1$
 
 		readFromModel();
 	}
@@ -127,6 +146,9 @@ public class SettingsDialog extends EscapeDialog implements ActionListener {
 	private void readFromModel() {
 		rememberWindowSizeLocation.setSelected(UserSettings.instance().isRememberWindowSizeLocation());
 		showStopwatch.setSelected(UserSettings.instance().isShowStopwatch());
+		trackUserActivity.setSelected(UserSettings.instance().isUserActivityTrackingEnabled());
+		inactivityThresholdSpinner.setValue((int) (UserSettings.instance().getInactivityThreshold() / 60000L));
+		inactivityThresholdSpinner.setEnabled(trackUserActivity.isSelected());
 
         final UserSettings.DurationFormat durationFormat = UserSettings.instance().getDurationFormat();
         for (LabeledItem<UserSettings.DurationFormat> durationFormatOption : DURATION_FORMAT_OPTIONS) {
@@ -143,6 +165,9 @@ public class SettingsDialog extends EscapeDialog implements ActionListener {
 	private void writeToModel() {
 		UserSettings.instance().setRememberWindowSizeLocation(rememberWindowSizeLocation.isSelected());
 		UserSettings.instance().setShowStopwatch(showStopwatch.isSelected());
+		UserSettings.instance().setUserActivityTrackingEnabled(trackUserActivity.isSelected());
+		UserSettings.instance().setInactivityThreshold(
+				(long) (int) inactivityThresholdSpinner.getValue() * 60L * 1000L);
         UserSettings.instance().setDurationFormat(((LabeledItem<UserSettings.DurationFormat>) durationFormatSelector.getSelectedItem()).getItem());
 	}
 

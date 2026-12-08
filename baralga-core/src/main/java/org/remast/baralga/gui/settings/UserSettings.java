@@ -682,4 +682,43 @@ public final class UserSettings {
 	public long getInactivityThreshold() {
 		return doGetLong("settings.userInactivityThreshold", DEFAULT_INACTIVITY_THRESHOLD);
 	}
+
+	/**
+	 * Sets the inactivity threshold in milliseconds.
+	 * @param threshold the threshold in milliseconds
+	 */
+	public void setInactivityThreshold(final long threshold) {
+		userConfig.setProperty("settings.userInactivityThreshold", String.valueOf(threshold));
+
+		// Auto save change
+		save();
+	}
+
+	//------------------------------------------------
+	// User activity tracking
+	//------------------------------------------------
+
+	/** Flag whether user activity is tracked to pause the timer on inactivity. */
+	private static final String TRACK_USER_ACTIVITY = "settings.trackUserActivity"; //$NON-NLS-1$
+
+	/**
+	 * Checks whether tracking of user activity is enabled. If enabled, the
+	 * running activity is paused while the user is inactive for longer than
+	 * {@link #getInactivityThreshold()}.
+	 * @return <code>true</code> if user activity tracking is enabled
+	 */
+	public boolean isUserActivityTrackingEnabled() {
+		return doGetBoolean(TRACK_USER_ACTIVITY, false);
+	}
+
+	/**
+	 * Enables or disables tracking of user activity.
+	 * @param enabled <code>true</code> to enable user activity tracking
+	 */
+	public void setUserActivityTrackingEnabled(final boolean enabled) {
+		userConfig.setProperty(TRACK_USER_ACTIVITY, String.valueOf(enabled));
+
+		// Auto save change
+		save();
+	}
 }
